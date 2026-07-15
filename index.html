@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -8,7 +9,7 @@
 <style>
   :root{
     --bg:#0d0d0d; --fg:#fff; --line:rgba(255,255,255,.18);
-    --panel:#141414; --muted:#8a8a8a; --ok:#2f6d3f; --warn:#7a5a1f;
+    --panel:#141414; --muted:#8a8a8a;
     --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;
     --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
   }
@@ -16,28 +17,32 @@
   html,body{height:100%;margin:0}
   body{background:var(--bg);color:var(--fg);font-family:var(--sans);overscroll-behavior:none}
 
-  #reader{position:fixed;inset:0;background:#000}
-  #reader video{width:100%!important;height:100%!important;object-fit:cover}
+  #reader{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
+  #reader video{max-width:100%;max-height:100%}
   #reader__dashboard,#reader__header_message,#reader__scan_region img{display:none!important}
-  #reader__scan_region{background:transparent!important}
 
   .frame{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center}
-  .aperture{width:74vw;max-width:340px;height:132px;border:1px solid var(--line);position:relative}
-  .aperture::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#fff;opacity:.85}
-  .corner{position:absolute;width:18px;height:18px;border:2px solid #fff}
-  .c1{top:-1px;left:-1px;border-right:0;border-bottom:0}
-  .c2{top:-1px;right:-1px;border-left:0;border-bottom:0}
-  .c3{bottom:-1px;left:-1px;border-right:0;border-top:0}
-  .c4{bottom:-1px;right:-1px;border-left:0;border-top:0}
+  .aperture{width:78vw;max-width:360px;height:120px;position:relative}
+  .corner{position:absolute;width:20px;height:20px;border:2px solid rgba(255,255,255,.9)}
+  .c1{top:0;left:0;border-right:0;border-bottom:0}
+  .c2{top:0;right:0;border-left:0;border-bottom:0}
+  .c3{bottom:0;left:0;border-right:0;border-top:0}
+  .c4{bottom:0;right:0;border-left:0;border-top:0}
 
   .topbar{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;
-    display:flex;justify-content:space-between;align-items:center;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
     background:linear-gradient(#000c,#0000);font-size:13px;letter-spacing:.04em}
   .topbar b{font-weight:500}
   .count{font-family:var(--mono);color:var(--muted)}
 
-  .hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);
-    text-align:center;font-size:13px;color:#ddd;text-shadow:0 1px 6px #000}
+  .tools{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 20px);
+    display:flex;gap:10px;justify-content:center;padding:0 18px}
+  .tools button{flex:0 0 auto;padding:11px 16px;font-size:13px;background:#000a;color:#fff;
+    border:1px solid var(--line);border-radius:0;font-family:inherit}
+  .tools button.on{background:#fff;color:#000}
+
+  .hint{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 74px);
+    text-align:center;font-size:13px;color:#ddd;text-shadow:0 1px 6px #000;line-height:1.5}
 
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);
     border-top:1px solid var(--line);padding:22px 18px calc(env(safe-area-inset-bottom) + 18px);
@@ -47,21 +52,20 @@
 
   .eyebrow{font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:0 0 6px}
   .code{font-family:var(--mono);font-size:21px;letter-spacing:.06em;margin:0 0 4px;word-break:break-all}
-  .status{font-size:13px;color:var(--muted);margin:0 0 18px}
+  .status{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.5}
   .status.known{color:#8fd3a3}
 
-  label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;letter-spacing:.02em}
+  label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}
   input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);
     color:var(--fg);font-size:17px;font-family:inherit;padding:8px 0;border-radius:0}
   input:focus{outline:0;border-bottom-color:#fff}
   input[inputmode="numeric"]{font-family:var(--mono)}
 
   .row{display:flex;gap:10px;margin-top:26px}
-  button{flex:1;padding:16px;font-size:15px;font-family:inherit;border:1px solid var(--fg);
-    background:var(--fg);color:#000;border-radius:0;letter-spacing:.02em}
-  button.ghost{background:transparent;color:var(--fg)}
-  button:disabled{opacity:.45}
-  button:active{transform:translateY(1px)}
+  .row button{flex:1;padding:16px;font-size:15px;font-family:inherit;border:1px solid var(--fg);
+    background:var(--fg);color:#000;border-radius:0}
+  .row button.ghost{background:transparent;color:var(--fg)}
+  .row button:disabled{opacity:.45}
 
   .done .code{font-size:17px;color:var(--muted)}
   .done h2{font-size:22px;font-weight:500;margin:0 0 4px;letter-spacing:-.01em}
@@ -84,11 +88,15 @@
 </div></div>
 
 <div class="topbar"><b>상품 스캔</b><span class="count" id="count">기록 0</span></div>
-<div class="hint" id="hint">바코드를 사각형 안에 맞춰 주세요</div>
+<div class="hint" id="hint">카메라 준비 중</div>
+
+<div class="tools">
+  <button id="btnTorch">플래시</button>
+  <button id="btnManual">직접 입력</button>
+</div>
 
 <div class="scrim" id="scrim"></div>
 
-<!-- 1단계: 등록 / 취소 -->
 <section class="sheet" id="confirmSheet">
   <p class="eyebrow">스캔된 바코드</p>
   <p class="code" id="cCode">—</p>
@@ -109,7 +117,6 @@
   </div>
 </section>
 
-<!-- 2단계: 시트 보기 / 닫기 -->
 <section class="sheet done" id="doneSheet">
   <span class="flag" id="dFlag">기록됨</span>
   <h2 id="dName">—</h2>
@@ -125,12 +132,11 @@
 
 <script>
 /* ───────── 설정: GAS 웹앱 URL만 교체 ───────── */
-const GAS_URL = 'https://script.google.com/a/macros/leesle.com/s/AKfycbxqqJhAICXe_30vOs3AKt6_AlR9KISDvuZBVQWZueZWHJjh4LEl4GGYNrTAlYtMvyXe/exec';
+const GAS_URL = 'https://script.googleusercontent.com/a/macros/leesle.com/echo?user_content_key=AUkAhnTPuW6hzErjGiTay1HPm7TfdOsGF3v0NCX1WdoXu8SuDVSDWqu0YVpkF48UzfY-TM_0RwWPc-Z-bjHlhngBWLN9qko5tBXN0PDSivVjB4BgSHAprEfWzkFa4N_1RooPx6Pe8TPpmC0crLnGcWappFHUSr2VRyGwpZJJVOkcF3lkfEPAUSkkOTeUfZyQbQriIPObx1uaBmGqW33Vr7yZc6BgjQjhQPu2Wf776Ffui_SLi4X_DOZZf6__9Hp7kSjgc0PjzcJ9zPjlmk4Mc5QxPTP9qB1BzrTQjX5hvCLe&lib=My0bD3Bgeo-EcaJVfLZE8jWY-OyNWyuNg';
 /* ──────────────────────────────────────────── */
 
 const $ = id => document.getElementById(id);
-let scanner = null, busy = false, current = null, sheetUrl = '', count = 0;
-
+let scanner = null, busy = false, current = null, sheetUrl = '', count = 0, torchOn = false;
 const fmt = n => (Number(n) || 0).toLocaleString('ko-KR');
 
 function toast(msg, ms = 1600){
@@ -143,7 +149,6 @@ function closeSheets(){
   $('confirmSheet').classList.remove('open');
   $('doneSheet').classList.remove('open');
 }
-
 async function api(payload){
   const res = await fetch(GAS_URL, {
     method: 'POST',
@@ -153,7 +158,6 @@ async function api(payload){
   return res.json();
 }
 
-/* 카메라 시작 */
 const formats = [
   Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
   Html5QrcodeSupportedFormats.UPC_A,  Html5QrcodeSupportedFormats.UPC_E,
@@ -162,29 +166,45 @@ const formats = [
 ];
 
 async function start(){
+  if (!window.isSecureContext){
+    $('hint').textContent = 'HTTPS 주소로 열어야 카메라가 켜집니다.';
+    return;
+  }
   scanner = new Html5Qrcode('reader', { formatsToSupport: formats, verbose: false });
   try{
     await scanner.start(
       { facingMode: 'environment' },
-      { fps: 12, qrbox: { width: 300, height: 130 }, aspectRatio: window.innerHeight / window.innerWidth },
+      {
+        fps: 10,
+        // qrbox 미지정 = 화면 전체를 스캔 (1D 바코드는 이쪽이 훨씬 잘 잡힙니다)
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        videoConstraints: {
+          facingMode: 'environment',
+          width:  { ideal: 1920 },
+          height: { ideal: 1080 },
+          advanced: [{ focusMode: 'continuous' }]
+        }
+      },
       onScan,
       () => {}
     );
-    $('hint').textContent = '바코드를 사각형 안에 맞춰 주세요';
+    $('hint').textContent = '바코드를 화면 가운데에 크게 잡아 주세요 (10~15cm)';
   }catch(e){
-    $('hint').textContent = '카메라를 열 수 없습니다. 브라우저 카메라 권한을 허용한 뒤 새로고침해 주세요.';
+    $('hint').textContent = '카메라를 열 수 없습니다: ' + (e && e.message ? e.message : e);
   }
 }
 
-/* 스캔 → 조회 → 확인 시트 */
 async function onScan(text){
   if (busy) return;
   busy = true;
   try { await scanner.pause(true); } catch(e) {}
   if (navigator.vibrate) navigator.vibrate(30);
+  openConfirm(String(text).trim());
+}
 
-  current = { barcode: String(text).trim(), known: false };
-  $('cCode').textContent = current.barcode;
+async function openConfirm(code){
+  current = { barcode: code };
+  $('cCode').textContent = code;
   $('cStatus').textContent = '조회 중';
   $('cStatus').className = 'status';
   $('fName').value = ''; $('fPrice').value = ''; $('fMemo').value = '';
@@ -192,9 +212,8 @@ async function onScan(text){
   openSheet($('confirmSheet'));
 
   try{
-    const r = await api({ action: 'lookup', barcode: current.barcode });
+    const r = await api({ action: 'lookup', barcode: code });
     if (r.ok && r.found){
-      current.known = true;
       $('cStatus').textContent = '상품마스터에 등록된 바코드입니다';
       $('cStatus').className = 'status known';
       $('fName').value = r.name || '';
@@ -209,13 +228,14 @@ async function onScan(text){
   $('btnSave').disabled = false;
 }
 
-/* 취소 */
-$('btnCancel').onclick = async () => {
+async function resumeScan(){
   closeSheets(); current = null; busy = false;
   try { await scanner.resume(); } catch(e) {}
-};
+}
 
-/* 등록 */
+$('btnCancel').onclick = resumeScan;
+$('btnClose').onclick = resumeScan;
+
 $('btnSave').onclick = async () => {
   const name = $('fName').value.trim();
   const price = Number($('fPrice').value.replace(/[^0-9.-]/g, '')) || 0;
@@ -241,11 +261,27 @@ $('btnSave').onclick = async () => {
   $('btnSave').disabled = false; $('btnSave').textContent = '등록';
 };
 
-/* 시트 보기 / 닫기 */
 $('btnSheet').onclick = () => { if (sheetUrl) window.open(sheetUrl, '_blank'); };
-$('btnClose').onclick = async () => {
-  closeSheets(); current = null; busy = false;
-  try { await scanner.resume(); } catch(e) {}
+
+/* 플래시 */
+$('btnTorch').onclick = async () => {
+  torchOn = !torchOn;
+  try{
+    await scanner.applyVideoConstraints({ advanced: [{ torch: torchOn }] });
+    $('btnTorch').classList.toggle('on', torchOn);
+  }catch(e){
+    torchOn = false;
+    toast('이 기기는 플래시 제어를 지원하지 않습니다');
+  }
+};
+
+/* 직접 입력 — 인식 실패 시 우회 */
+$('btnManual').onclick = async () => {
+  const v = prompt('바코드 번호를 직접 입력하세요');
+  if (!v || !v.trim()) return;
+  busy = true;
+  try { await scanner.pause(true); } catch(e) {}
+  openConfirm(v.trim());
 };
 
 $('fPrice').addEventListener('blur', e => {
